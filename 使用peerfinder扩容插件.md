@@ -11,3 +11,23 @@ peerfinder 是一个k8s的扩容**实验性**项目,具体可以参考[peer-find
 DOMAIN_NAME:自定义域名参数,可以参考nacos-pvc-nfs例子,这个参数仅仅在peerfinder镜像有用.
 SERVICE_NAME:nacos在k8s里面的service名称,可以参考nacos-pvc-nfs例子
 
+## 注意事项
+1. service 一定要添加注解
+``` yaml
+## 这个注解是为了在所有pod未启动之前可以获取到dns节点信息
+annotations:
+    service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+```
+
+2. clusterIP 必须设置成NONE
+```yaml
+spec:
+  ports:
+    - port: 8848
+      name: server
+      targetPort: 8848
+## 如果不设置None会导致插件获取到的是集群ip,无法获取到下面节点的IP,如果不想设置成None目前只能移除peer-finder插件
+  clusterIP: None
+  selector:
+    app: nacos
+```
