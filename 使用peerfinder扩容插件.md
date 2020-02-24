@@ -12,11 +12,29 @@ DOMAIN_NAME:自定义域名参数,可以参考nacos-pvc-nfs例子,这个参数�
 SERVICE_NAME:nacos在k8s里面的service名称,可以参考nacos-pvc-nfs例子
 
 ## 注意事项
-1. service 一定要添加注解
+1. service 一定要添加注解或者设置PublishNotReadyAddresses为true
 ``` yaml
 ## 这个注解是为了在所有pod未启动之前可以获取到dns节点信息
 annotations:
     service.alpha.kubernetes.io/tolerate-unready-endpoints: "true"
+```
+**注意**:在Kubernetes **1.13**或者更高版本被弃用，后续只使用`.Spec.PublishNotReadyAddresses` Field
+``` yaml
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nacos-headless
+spec:
+  selector:
+    k8s-app: nacos
+## 1.13以后请使用publishNotReadyAddresses代替tolerate-unready-endpoints注解
+  publishNotReadyAddresses: true 
+  ports:
+    - name: nacosPort
+      port: 8848
+      targetPort: 8848
+  clusterIP: None
 ```
 
 2. clusterIP 必须设置成NONE
